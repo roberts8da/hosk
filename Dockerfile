@@ -1,21 +1,16 @@
-FROM node:22-slim
+FROM node:20-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    openssl \
-    curl \
     ca-certificates \
-    libc6 \
-    libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY package*.json ./
-
-RUN npm install --omit=dev
+COPY package.json ./
+RUN npm install --omit=dev && npm cache clean --force
 
 COPY . .
 
 EXPOSE 3000
 
-CMD ["node", "index.js"]
+CMD ["node", "--max-old-space-size=32", "--expose-gc", "index.js"]
